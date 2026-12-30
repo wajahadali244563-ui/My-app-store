@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My App Store</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a, #1e1b4b, #090d16);
+      color: #fff;
+      padding: 16px;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    header { text-align: center; padding: 20px 10px 16px; }
+    header h1 { font-size: 26px; }
+    header p { color: #cbd5e1; font-size: 13px; margin-top: 4px; }
+    .search-box {
+      width: 100%; padding: 12px 16px; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08); color: #fff;
+      font-size: 15px; outline: none; margin-bottom: 14px;
+    }
+    .categories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 14px; }
+    .cat-btn {
+      padding: 7px 14px; border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.07); color: #e2e8f0;
+      font-size: 13px; cursor: pointer; white-space: nowrap;
+    }
+    .cat-btn.active { background: #6366f1; border-color: #6366f1; color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+    .card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 18px; padding: 14px; text-align: center;
+    }
+    .card img { width: 64px; height: 64px; border-radius: 16px; object-fit: cover; margin-bottom: 10px; background: #1e293b; }
+    .card h3 { font-size: 15px; margin-bottom: 4px; }
+    .meta { font-size: 11px; color: #cbd5e1; margin-bottom: 12px; }
+    .download-btn {
+      display: inline-block; width: 100%; padding: 9px 0; border-radius: 12px;
+      background: #22c55e; color: #052e16; font-weight: 700; font-size: 13px; text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>My App Store</h1>
+      <p>اپنی پسندیدہ ایپس ڈاؤن لوڈ کریں</p>
+    </header>
+    <input type="text" id="search" class="search-box" placeholder="ایپ کا نام سرچ کریں..." />
+    <div class="categories" id="categories"></div>
+    <div class="grid" id="appGrid"></div>
+  </div>
+
+  <script>
+    const apps = [
+      {
+        name: "Sample App",
+        category: "Tools",
+        version: "v1.0.0",
+        size: "12 MB",
+        icon: "https://via.placeholder.com/128/6366f1/ffffff?text=APP",
+        link: "https://example.com/app.apk"
+      }
+    ];
+
+    const catContainer = document.getElementById("categories");
+    const grid = document.getElementById("appGrid");
+    const searchInput = document.getElementById("search");
+    const categories = ["All", ...new Set(apps.map(a => a.category))];
+    let activeCategory = "All";
+
+    function renderCategories() {
+      catContainer.innerHTML = categories.map(cat =>
+        `<button class="cat-btn ${cat === activeCategory ? 'active' : ''}" onclick="setCategory('${cat}')">${cat}</button>`
+      ).join("");
+    }
+    function setCategory(cat) { activeCategory = cat; renderCategories(); renderApps(); }
+    function renderApps() {
+      const q = searchInput.value.toLowerCase();
+      const filtered = apps.filter(app =>
+        (activeCategory === "All" || app.category === activeCategory) &&
+        app.name.toLowerCase().includes(q)
+      );
+      grid.innerHTML = filtered.map(app => `
+        <div class="card">
+          <img src="${app.icon}" alt="${app.name}">
+          <h3>${app.name}</h3>
+          <div class="meta">${app.version} • ${app.size}</div>
+          <a href="${app.link}" class="download-btn" target="_blank">Download APK</a>
+        </div>
+      `).join("");
+    }
+    searchInput.addEventListener("input", renderApps);
+    renderCategories();
+    renderApps();
+  </script>
+</body>
+</html>
